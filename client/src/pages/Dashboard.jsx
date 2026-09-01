@@ -3,19 +3,27 @@ import api from '../api/axiosInstance';
 
 export default function Dashboard() {
   const [items, setItems] = useState([]);
+  const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    api.get('/items')
-      .then((res) => setItems(res.data))
-      .catch((err) => setError(err.response?.data?.error || 'Failed to load items'))
+  const loadData = () => {
+    Promise.all([api.get('/items'), api.get('/alerts?status=open')])
+      .then(([itemsRes, alertsRes]) => {
+        setItems(itemsRes.data);
+        setAlerts(alertsRes.data);
+      })
+      .catch((err) => setError(err.response?.data?.error || 'Failed to load dashboard'))
       .finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(() => { loadData(); }, []);
 
   const statusColor = (item) => {
-    if (item.current_stock <= item.safety_stock_threshold) return 'red';
-    if (item.current_stock <= item.safety_stock_threshold * 1.5) return 'orange';
+    const stock = parseFloat(item.current_stock);
+    const threshold = parseFloat(item.safety_stock_threshold);
+    if (stock <= threshold) return 'red';
+    if (stock <= threshold * 1.5) return 'orange';
     return 'green';
   };
 
@@ -25,6 +33,16 @@ export default function Dashboard() {
   return (
     <div style={{ padding: 24 }}>
       <h2>Inventory Dashboard</h2>
+
+      {alerts.length > 0 && (
+        <div style={{ background: '#fbeae5', border: '1px solid #c0622a', borderRadius: 6, padding: 12, marginBottom: 16 }}>
+          <strong style={{ color: '#c0622a' }}>⚠ {alerts.length} item(s) need restocking</strong>
+          <ul style={{ marginTop: 8, marginLeft: 20 }}>
+            {alerts.map((a) => <li key={a.id}>{a.message}</li>)}
+          </ul>
+        </div>
+      )}
+
       <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 16, background: '#fff' }}>
         <thead>
           <tr style={{ background: '#333', color: '#fff' }}>
