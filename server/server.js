@@ -5,6 +5,9 @@ const pool = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const itemRoutes = require('./routes/itemRoutes');
 const supplierRoutes = require('./routes/supplierRoutes');
+const stockRoutes = require('./routes/stockRoutes');
+const alertRoutes = require('./routes/alertRoutes');
+
 
 const app = express();
 app.use(cors());
@@ -13,6 +16,8 @@ app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/items', itemRoutes);
 app.use('/api/suppliers', supplierRoutes);
+app.use('/api/stock', stockRoutes);
+app.use('/api/alerts', alertRoutes);
 
 app.get('/api/health', async (req, res) => {
   try {

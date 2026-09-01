@@ -1,0 +1,46 @@
+const pool = require('../config/db');
+const { checkAndCreateAlert } = require('../utils/thresholdCheck');
+
+exports.updateStock = async (req, res) => {
+  const { itemId, changeQty, transactionType, note } = req.body;
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    await conn.query(
+      'UPDATE items SET current_stock = current_stock + ? WHERE id = ?',
+      [changeQty, itemId]
+    );
+    await conn.query(
+      `INSERT INTO stock_transactions (item_id, change_qty, transaction_type, performed_by, note)
+       VALUES (?, ?, ?, ?, ?)`,
+      [itemId, changeQty, transactionType || 'manual_update', req.user.id, note || null]
+    );
+
+    await conn.commit();
+    await checkAndCreateAlert(itemId);
+    res.json({ message: 'Stock updated' });
+  } catch (err) {
+    await conn.rollback();
+    res.status(500).json({ error: 'Stock update failed' });
+  } finally {
+    conn.release();
+  }
+};
+
+exports.bulkAddStock = async (req, res) => {
+  const { entries } = req.body; // [{ itemId, quantity }, ...]
+  for (const entry of entries) {
+    await pool.query(
+      'UPDATE items SET current_stock = current_stock + ? WHERE id = ?',
+      [entry.quantity, entry.itemId]
+    );
+    await pool.query(
+      `INSERT INTO stock_transactions (item_id, change_qty, transaction_type, performed_by)
+       VALUES (?, ?, 'bulk_add', ?)`,
+      [entry.itemId, entry.quantity, req.user.id]
+    );
+    await checkAndCreateAlert(entry.itemId);
+  }
+  res.json({ message: `${entries.length} items updated` });
+};
