@@ -44,3 +44,14 @@ exports.bulkAddStock = async (req, res) => {
   }
   res.json({ message: `${entries.length} items updated` });
 };
+
+exports.getTransactions = async (req, res) => {
+  const [rows] = await pool.query(
+    `SELECT st.*, items.name AS item_name, items.unit, users.name AS performed_by_name
+     FROM stock_transactions st
+     JOIN items ON st.item_id = items.id
+     LEFT JOIN users ON st.performed_by = users.id
+     ORDER BY st.created_at DESC`
+  );
+  res.json(rows);
+};

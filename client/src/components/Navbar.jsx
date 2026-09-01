@@ -21,6 +21,7 @@ export default function Navbar() {
         <strong>Cafe Inventory</strong>
         <Link to="/dashboard" style={{ color: '#fff' }}>Dashboard</Link>
         <Link to="/items" style={{ color: '#fff' }}>Items</Link>
+        <Link to="/transactions" style={{ color: '#fff' }}>Transactions</Link>
         {user.role === 'admin' && <Link to="/suppliers" style={{ color: '#fff' }}>Suppliers</Link>}
       </div>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
