@@ -7,6 +7,8 @@ import Dashboard from './pages/Dashboard';
 import Items from './pages/Items';
 import Suppliers from './pages/Suppliers';
 import Transactions from './pages/Transactions';
+import PurchaseOrders from './pages/PurchaseOrders';
+
 
 export default function App() {
   return (
@@ -20,6 +22,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/dashboard" />} />
           <Route path="/suppliers" element={<ProtectedRoute adminOnly><Suppliers /></ProtectedRoute>} />
           <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
+          <Route path="/purchase-orders" element={<ProtectedRoute><PurchaseOrders /></ProtectedRoute>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

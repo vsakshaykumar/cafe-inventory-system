@@ -1,0 +1,73 @@
+const pool = require('../config/db');
+
+exports.createPO = async (req, res) => {
+  const { supplier_id, items } = req.body; // items: [{ item_id, quantity, unit_price }]
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+
+    const totalAmount = items.reduce((sum, i) => sum + (i.quantity * i.unit_price), 0);
+
+    const [poResult] = await conn.query(
+      `INSERT INTO purchase_orders (supplier_id, created_by, status, total_amount)
+       VALUES (?, ?, 'pending', ?)`,
+      [supplier_id, req.user.id, totalAmount]
+    );
+    const poId = poResult.insertId;
+
+    for (const item of items) {
+      await conn.query(
+        `INSERT INTO purchase_order_items (po_id, item_id, quantity, unit_price)
+         VALUES (?, ?, ?, ?)`,
+        [poId, item.item_id, item.quantity, item.unit_price]
+      );
+    }
+
+    await conn.commit();
+    res.status(201).json({ id: poId, message: 'Purchase order created' });
+  } catch (err) {
+    await conn.rollback();
+    res.status(500).json({ error: 'Failed to create purchase order' });
+  } finally {
+    conn.release();
+  }
+};
+
+exports.getAllPOs = async (req, res) => {
+  const [rows] = await pool.query(
+    `SELECT po.*, suppliers.name AS supplier_name, users.name AS created_by_name
+     FROM purchase_orders po
+     JOIN suppliers ON po.supplier_id = suppliers.id
+     JOIN users ON po.created_by = users.id
+     ORDER BY po.created_at DESC`
+  );
+  res.json(rows);
+};
+
+exports.getPOById = async (req, res) => {
+  const [[po]] = await pool.query(
+    `SELECT po.*, suppliers.name AS supplier_name
+     FROM purchase_orders po JOIN suppliers ON po.supplier_id = suppliers.id
+     WHERE po.id = ?`, [req.params.id]
+  );
+  if (!po) return res.status(404).json({ error: 'PO not found' });
+
+  const [lineItems] = await pool.query(
+    `SELECT poi.*, items.name AS item_name, items.unit
+     FROM purchase_order_items poi JOIN items ON poi.item_id = items.id
+     WHERE poi.po_id = ?`, [req.params.id]
+  );
+  res.json({ ...po, items: lineItems });
+};
+
+exports.updatePOStatus = async (req, res) => {
+  const { status } = req.body; // 'approved' or 'rejected'
+  if (!['approved', 'rejected'].includes(status)) {
+    return res.status(400).json({ error: 'Invalid status' });
+  }
+  await pool.query(
+    `UPDATE purchase_orders SET status = ?, approved_by = ?, approved_at = NOW() WHERE id = ?`,
+    [status, req.user.id, req.params.id]
+  );
+  res.json({ message: `Purchase order ${status}` });
+};
