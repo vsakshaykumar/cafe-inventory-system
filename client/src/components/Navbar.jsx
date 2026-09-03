@@ -1,7 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -25,7 +24,7 @@ export default function Navbar() {
         <Link to="/transactions" style={{ color: '#fff' }}>Transactions</Link>
         <Link to="/purchase-orders" style={{ color: '#fff' }}>Purchase Orders</Link>
         {user.role === 'admin' && <Link to="/suppliers" style={{ color: '#fff' }}>Suppliers</Link>}
-
+        {user.role === 'admin' && <Link to="/manage-users" style={{ color: '#fff' }}>Manage Staff</Link>}
       </div>
       <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <span>{user.name} ({user.role})</span>
