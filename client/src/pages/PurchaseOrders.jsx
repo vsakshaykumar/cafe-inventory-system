@@ -21,6 +21,8 @@ export default function PurchaseOrders() {
 
   const addLine = () => setLineItems([...lineItems, { item_id: '', quantity: '', unit_price: '' }]);
   const removeLine = (idx) => setLineItems(lineItems.filter((_, i) => i !== idx));
+  
+  
 
   const updateLine = (idx, field, value) => {
     const updated = [...lineItems];
@@ -40,6 +42,15 @@ export default function PurchaseOrders() {
       alert(err.response?.data?.error || 'Failed to update status');
     }
   };
+
+  const receivePO = async (id) => {
+  try {
+    await api.patch(`/purchase-orders/${id}/receive`);
+    loadPOs();
+  } catch (err) {
+    alert(err.response?.data?.error || 'Failed to receive purchase order');
+  }
+};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -100,6 +111,8 @@ export default function PurchaseOrders() {
         </form>
       )}
 
+      
+
       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
         <thead>
           <tr style={{ background: '#333', color: '#fff' }}>
@@ -122,15 +135,19 @@ export default function PurchaseOrders() {
               <td style={{ padding: 8 }}>{po.created_by_name}</td>
               <td style={{ padding: 8 }}>{new Date(po.created_at).toLocaleDateString()}</td>
               <td style={{ padding: 8 }}>
-                {user.role === 'admin' && po.status === 'pending' ? (
-                  <>
-                    <button onClick={() => updateStatus(po.id, 'approved')} style={{ marginRight: 6 }}>Approve</button>
-                    <button onClick={() => updateStatus(po.id, 'rejected')}>Reject</button>
-                  </>
-                ) : (
-                  <span style={{ color: '#999' }}>—</span>
-                )}
-              </td>
+  {user.role === 'admin' && po.status === 'pending' && (
+    <>
+      <button onClick={() => updateStatus(po.id, 'approved')} style={{ marginRight: 6 }}>Approve</button>
+      <button onClick={() => updateStatus(po.id, 'rejected')}>Reject</button>
+    </>
+  )}
+  {user.role === 'admin' && po.status === 'approved' && (
+    <button onClick={() => receivePO(po.id)}>Mark as Received</button>
+  )}
+  {(po.status === 'completed' || po.status === 'rejected') && (
+    <span style={{ color: '#999' }}>—</span>
+  )}
+</td>
             </tr>
           ))}
         </tbody>
@@ -138,3 +155,4 @@ export default function PurchaseOrders() {
     </div>
   );
 }
+

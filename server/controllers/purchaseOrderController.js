@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { checkAndCreateAlert } = require('../utils/thresholdCheck');
 
 exports.createPO = async (req, res) => {
   const { supplier_id, items } = req.body; // items: [{ item_id, quantity, unit_price }]
@@ -70,4 +71,46 @@ exports.updatePOStatus = async (req, res) => {
     [status, req.user.id, req.params.id]
   );
   res.json({ message: `Purchase order ${status}` });
+};
+
+exports.receivePO = async (req, res) => {
+  const conn = await pool.getConnection();
+  try {
+    const [[po]] = await conn.query('SELECT * FROM purchase_orders WHERE id = ?', [req.params.id]);
+    if (!po) return res.status(404).json({ error: 'PO not found' });
+    if (po.status !== 'approved') {
+      return res.status(400).json({ error: 'Only approved purchase orders can be received' });
+    }
+
+    const [lineItems] = await conn.query('SELECT * FROM purchase_order_items WHERE po_id = ?', [req.params.id]);
+
+    await conn.beginTransaction();
+
+    for (const line of lineItems) {
+      await conn.query(
+        'UPDATE items SET current_stock = current_stock + ? WHERE id = ?',
+        [line.quantity, line.item_id]
+      );
+      await conn.query(
+        `INSERT INTO stock_transactions (item_id, change_qty, transaction_type, performed_by, note)
+         VALUES (?, ?, 'po_receipt', ?, ?)`,
+        [line.item_id, line.quantity, req.user.id, `Received from PO #${po.id}`]
+      );
+    }
+
+    await conn.query(`UPDATE purchase_orders SET status = 'completed' WHERE id = ?`, [req.params.id]);
+
+    await conn.commit();
+
+    for (const line of lineItems) {
+      await checkAndCreateAlert(line.item_id);
+    }
+
+    res.json({ message: 'Purchase order received, stock updated' });
+  } catch (err) {
+    await conn.rollback();
+    res.status(500).json({ error: 'Failed to receive purchase order' });
+  } finally {
+    conn.release();
+  }
 };
