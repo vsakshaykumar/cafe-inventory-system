@@ -1,2 +1,6 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: Arial, sans-serif; background: #f4f4f4; }
+::placeholder {
+  color: #888;
+  opacity: 1;
+}

@@ -8,6 +8,8 @@ const supplierRoutes = require('./routes/supplierRoutes');
 const stockRoutes = require('./routes/stockRoutes');
 const alertRoutes = require('./routes/alertRoutes');
 const purchaseOrderRoutes = require('./routes/purchaseOrderRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+
 
 const app = express();
 app.use(cors());
@@ -19,6 +21,7 @@ app.use('/api/suppliers', supplierRoutes);
 app.use('/api/stock', stockRoutes);
 app.use('/api/alerts', alertRoutes);
 app.use('/api/purchase-orders', purchaseOrderRoutes);
+app.use('/api/categories', categoryRoutes);
 
 app.get('/api/health', async (req, res) => {
   try {

@@ -18,13 +18,8 @@ export default function Items() {
 
   useEffect(() => {
     loadItems();
-    // categories/suppliers dropdowns — simple inline fetch since no dedicated endpoints yet
-    api.get('/items').then((res) => {
-      const cats = [...new Map(res.data.filter(i => i.category_id).map(i => [i.category_id, i.category_name])).entries()];
-      const sups = [...new Map(res.data.filter(i => i.supplier_id).map(i => [i.supplier_id, i.supplier_name])).entries()];
-      setCategories(cats);
-      setSuppliers(sups);
-    });
+    api.get('/categories').then((res) => setCategories(res.data));
+    api.get('/suppliers').then((res) => setSuppliers(res.data));
   }, []);
 
   const resetForm = () => {
@@ -67,30 +62,51 @@ export default function Items() {
 
   return (
     <div style={{ padding: 24 }}>
-      <h2>Items</h2>
+      <h2 style= {{ marginBottom : 16 }}>Items</h2>
 
-      {user.role === 'admin' && (
-        <form onSubmit={handleSubmit} style={{ background: '#fff', padding: 16, borderRadius: 8, marginBottom: 20, maxWidth: 500 }}>
-          <h3>{editingId ? 'Edit Item' : 'Add New Item'}</h3>
-          <input name="name" placeholder="Name" value={form.name} onChange={handleChange} required
-            style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-          <input name="category_id" placeholder="Category ID" value={form.category_id} onChange={handleChange}
-            style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-          <input name="supplier_id" placeholder="Supplier ID" value={form.supplier_id} onChange={handleChange}
-            style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-          <input name="unit" placeholder="Unit (kg, litre, packet)" value={form.unit} onChange={handleChange} required
-            style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-          <input name="unit_price" type="number" step="0.01" placeholder="Unit Price" value={form.unit_price} onChange={handleChange}
-            style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-          <input name="current_stock" type="number" step="0.01" placeholder="Current Stock" value={form.current_stock} onChange={handleChange}
-            style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-          <input name="safety_stock_threshold" type="number" step="0.01" placeholder="Safety Threshold" value={form.safety_stock_threshold} onChange={handleChange}
-            style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-          {error && <p style={{ color: 'red' }}>{error}</p>}
-          <button type="submit" style={{ padding: '8px 16px', marginRight: 8 }}>{editingId ? 'Update' : 'Add'} Item</button>
-          {editingId && <button type="button" onClick={resetForm} style={{ padding: '8px 16px' }}>Cancel</button>}
-        </form>
-      )}
+{user.role === 'admin' && (
+  <form onSubmit={handleSubmit} style={{ background: '#fff', padding: 16, borderRadius: 8, marginBottom: 20, maxWidth: 500 }}>
+<h3 style={{ marginBottom: 16 }}>{editingId ? 'Edit Item' : 'Add New Item'}</h3>
+
+    <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Item Name</label>
+    <input name="name" value={form.name} onChange={handleChange} required
+      style={{ width: '100%', padding: 8, marginBottom: 12 }} />
+
+    <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Category</label>
+<select name="category_id" value={form.category_id} onChange={handleChange}
+  style={{ width: '100%', padding: 8, marginBottom: 12, color: form.category_id ? '#000' : '#444' }}>
+  <option value="" disabled hidden>Select Category</option>
+  {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+</select>
+
+    <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Supplier</label>
+<select name="supplier_id" value={form.supplier_id} onChange={handleChange}
+  style={{ width: '100%', padding: 8, marginBottom: 12, color: form.supplier_id ? '#000' : '#444' }}>
+  <option value="" disabled hidden>Select Supplier</option>
+  {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+</select>
+
+    <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Unit (kg, litre, packet, etc.)</label>
+    <input name="unit" value={form.unit} onChange={handleChange} required
+      style={{ width: '100%', padding: 8, marginBottom: 12 }} />
+
+    <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Unit Price (Rs.)</label>
+    <input name="unit_price" type="number" step="0.01" min="0" value={form.unit_price} onChange={handleChange}
+      style={{ width: '100%', padding: 8, marginBottom: 12 }} />
+
+    <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Current Stock</label>
+    <input name="current_stock" type="number" step="0.01" min="0" value={form.current_stock} onChange={handleChange}
+      style={{ width: '100%', padding: 8, marginBottom: 12 }} />
+
+    <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Safety Stock Threshold</label>
+    <input name="safety_stock_threshold" type="number" step="0.01" min="0" value={form.safety_stock_threshold} onChange={handleChange}
+      style={{ width: '100%', padding: 8, marginBottom: 12 }} />
+
+    {error && <p style={{ color: 'red' }}>{error}</p>}
+    <button type="submit" style={{ padding: '8px 16px', marginRight: 8 }}>{editingId ? 'Update' : 'Add'} Item</button>
+    {editingId && <button type="button" onClick={resetForm} style={{ padding: '8px 16px' }}>Cancel</button>}
+  </form>
+)}
 
       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
         <thead>

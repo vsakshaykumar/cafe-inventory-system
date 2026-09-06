@@ -74,42 +74,45 @@ export default function PurchaseOrders() {
 
   return (
     <div style={{ padding: 24 }}>
-      <h2>Purchase Orders</h2>
+      <h2 style= {{ marginBottom : 16 }}>Purchase Orders</h2>
 
       {user.role === 'admin' && (
-        <form onSubmit={handleSubmit} style={{ background: '#fff', padding: 16, borderRadius: 8, marginBottom: 20, maxWidth: 600 }}>
-          <h3>Create New Purchase Order</h3>
-          <select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} required
-            style={{ width: '100%', padding: 8, marginBottom: 12 }}>
-            <option value="">Select Supplier</option>
-            {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+  <form onSubmit={handleSubmit} style={{ background: '#fff', padding: 16, borderRadius: 8, marginBottom: 20, maxWidth: 600 }}>
+    <h3 style={{ marginBottom: 16 }}>Create New Purchase Order</h3>
 
-          {lineItems.map((line, idx) => (
-            <div key={idx} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-              <select value={line.item_id} onChange={(e) => updateLine(idx, 'item_id', e.target.value)} required
-                style={{ flex: 2, padding: 6 }}>
-                <option value="">Select Item</option>
-                {items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
-              </select>
-              <input type="number" step="0.01" placeholder="Qty" value={line.quantity}
-                onChange={(e) => updateLine(idx, 'quantity', e.target.value)} required
-                style={{ flex: 1, padding: 6 }} />
-              <input type="number" step="0.01" placeholder="Unit Price" value={line.unit_price}
-                onChange={(e) => updateLine(idx, 'unit_price', e.target.value)} required
-                style={{ flex: 1, padding: 6 }} />
-              {lineItems.length > 1 && (
-                <button type="button" onClick={() => removeLine(idx)}>✕</button>
-              )}
-            </div>
-          ))}
-          <button type="button" onClick={addLine} style={{ marginBottom: 12 }}>+ Add Line Item</button>
+    <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Supplier</label>
+    <select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} required
+      style={{ width: '100%', padding: 8, marginBottom: 12, color: supplierId ? '#000' : '#444' }}>
+      <option value="" disabled hidden>Select Supplier</option>
+      {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+    </select>
 
-          <p style={{ fontWeight: 'bold' }}>Total: ₹{total.toFixed(2)}</p>
-          {error && <p style={{ color: 'red' }}>{error}</p>}
-          <button type="submit" style={{ padding: '8px 16px' }}>Create Purchase Order</button>
-        </form>
-      )}
+    <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Order Items</label>
+    {lineItems.map((line, idx) => (
+      <div key={idx} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+        <select value={line.item_id} onChange={(e) => updateLine(idx, 'item_id', e.target.value)} required
+          style={{ flex: 2, padding: 6, color: line.item_id ? '#000' : '#444' }}>
+          <option value="" disabled hidden>Select Item</option>
+          {items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}
+        </select>
+        <input type="number" step="0.01" min="0" placeholder="Qty" value={line.quantity}
+          onChange={(e) => updateLine(idx, 'quantity', e.target.value)} required
+          style={{ flex: 1, padding: 6 }} />
+        <input type="number" step="0.01" min="0" placeholder="Unit Price" value={line.unit_price}
+          onChange={(e) => updateLine(idx, 'unit_price', e.target.value)} required
+          style={{ flex: 1, padding: 6 }} />
+        {lineItems.length > 1 && (
+          <button type="button" onClick={() => removeLine(idx)}>✕</button>
+        )}
+      </div>
+    ))}
+    <button type="button" onClick={addLine} style={{ marginBottom: 12 }}>+ Add Line Item</button>
+
+    <p style={{ fontWeight: 'bold' }}>Total: ₹{total.toFixed(2)}</p>
+    {error && <p style={{ color: 'red' }}>{error}</p>}
+    <button type="submit" style={{ padding: '8px 16px' }}>Create Purchase Order</button>
+  </form>
+)}
 
       
 

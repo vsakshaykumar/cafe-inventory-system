@@ -47,24 +47,35 @@ export default function Suppliers() {
 
   return (
     <div style={{ padding: 24 }}>
-      <h2>Suppliers</h2>
+      <h2 style= {{ marginBottom : 16 }}>Suppliers</h2>
 
-      <form onSubmit={handleSubmit} style={{ background: '#fff', padding: 16, borderRadius: 8, marginBottom: 20, maxWidth: 500 }}>
-        <h3>{editingId ? 'Edit Supplier' : 'Add New Supplier'}</h3>
-        <input name="name" placeholder="Supplier Name" value={form.name} onChange={handleChange} required
-          style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-        <input name="contact_person" placeholder="Contact Person" value={form.contact_person} onChange={handleChange}
-          style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-        <input name="phone" placeholder="Phone" value={form.phone} onChange={handleChange}
-          style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-        <input name="email" placeholder="Email" value={form.email} onChange={handleChange}
-          style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-        <input name="address" placeholder="Address" value={form.address} onChange={handleChange}
-          style={{ width: '100%', padding: 8, marginBottom: 8 }} />
-        {error && <p style={{ color: 'red' }}>{error}</p>}
-        <button type="submit" style={{ padding: '8px 16px', marginRight: 8 }}>{editingId ? 'Update' : 'Add'} Supplier</button>
-        {editingId && <button type="button" onClick={resetForm} style={{ padding: '8px 16px' }}>Cancel</button>}
-      </form>
+<form onSubmit={handleSubmit} style={{ background: '#fff', padding: 16, borderRadius: 8, marginBottom: 20, maxWidth: 500 }}>
+  <h3 style={{ marginBottom: 16 }}>{editingId ? 'Edit Supplier' : 'Add New Supplier'}</h3>
+
+  <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Supplier Name</label>
+  <input name="name" value={form.name} onChange={handleChange} required
+    style={{ width: '100%', padding: 8, marginBottom: 12 }} />
+
+  <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Contact Person</label>
+  <input name="contact_person" value={form.contact_person} onChange={handleChange}
+    style={{ width: '100%', padding: 8, marginBottom: 12 }} />
+
+  <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Phone Number</label>
+  <input name="phone" value={form.phone} onChange={handleChange}
+    style={{ width: '100%', padding: 8, marginBottom: 12 }} />
+
+  <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Email</label>
+  <input name="email" type="email" value={form.email} onChange={handleChange}
+    style={{ width: '100%', padding: 8, marginBottom: 12 }} />
+
+  <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Address</label>
+  <input name="address" value={form.address} onChange={handleChange}
+    style={{ width: '100%', padding: 8, marginBottom: 12 }} />
+
+  {error && <p style={{ color: 'red' }}>{error}</p>}
+  <button type="submit" style={{ padding: '8px 16px', marginRight: 8 }}>{editingId ? 'Update' : 'Add'} Supplier</button>
+  {editingId && <button type="button" onClick={resetForm} style={{ padding: '8px 16px' }}>Cancel</button>}
+</form>
 
       <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff' }}>
         <thead>

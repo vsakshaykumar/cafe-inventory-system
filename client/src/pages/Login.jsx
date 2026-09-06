@@ -24,21 +24,21 @@ export default function Login() {
 
   return (
     <div style={{ maxWidth: 360, margin: '80px auto', padding: 24, background: '#fff', borderRadius: 8 }}>
-      <h2>Cafe Inventory — Login</h2>
+    
+      <h2 style={{ marginBottom: 16 }}>Cafe Inventory — Login</h2>
+
       <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: 12 }}>
-          <label>Email</label><br />
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-            style={{ width: '100%', padding: 8 }} required />
-        </div>
-        <div style={{ marginBottom: 12 }}>
-          <label>Password</label><br />
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-            style={{ width: '100%', padding: 8 }} required />
-        </div>
-        {error && <p style={{ color: 'red' }}>{error}</p>}
-        <button type="submit" style={{ width: '100%', padding: 10 }}>Log In</button>
-      </form>
+  <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Email</label>
+  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+    style={{ width: '100%', padding: 8, marginBottom: 12 }} required />
+
+  <label style={{ display: 'block', fontSize: 13, color: '#000', marginBottom: 2 }}>Password</label>
+  <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
+    style={{ width: '100%', padding: 8, marginBottom: 12 }} required />
+
+  {error && <p style={{ color: 'red' }}>{error}</p>}
+  <button type="submit" style={{ width: '100%', padding: 10 }}>Log In</button>
+</form>
     </div>
   );
 }
