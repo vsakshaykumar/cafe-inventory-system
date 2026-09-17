@@ -114,3 +114,39 @@ exports.receivePO = async (req, res) => {
     conn.release();
   }
 };
+
+exports.generateInvoice = async (req, res) => {
+  const conn = await pool.getConnection();
+  try {
+    const [[po]] = await conn.query('SELECT * FROM purchase_orders WHERE id = ?', [req.params.id]);
+    if (!po) return res.status(404).json({ error: 'PO not found' });
+    if (po.status !== 'completed') {
+      return res.status(400).json({ error: 'Invoice can only be generated for completed purchase orders' });
+    }
+
+    const [[existing]] = await conn.query('SELECT * FROM invoices WHERE po_id = ?', [req.params.id]);
+    if (existing) {
+      return res.json(existing); // already generated — just return it
+    }
+
+    const invoiceNumber = `INV-${String(po.id).padStart(5, '0')}-${Date.now().toString().slice(-5)}`;
+
+    const [result] = await conn.query(
+      `INSERT INTO invoices (po_id, invoice_number, amount) VALUES (?, ?, ?)`,
+      [po.id, invoiceNumber, po.total_amount]
+    );
+
+    const [[invoice]] = await conn.query('SELECT * FROM invoices WHERE id = ?', [result.insertId]);
+    res.status(201).json(invoice);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to generate invoice' });
+  } finally {
+    conn.release();
+  }
+};
+
+exports.getInvoiceByPO = async (req, res) => {
+  const [[invoice]] = await pool.query('SELECT * FROM invoices WHERE po_id = ?', [req.params.id]);
+  if (!invoice) return res.status(404).json({ error: 'No invoice found for this PO' });
+  res.json(invoice);
+};

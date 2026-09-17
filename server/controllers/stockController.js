@@ -55,3 +55,16 @@ exports.getTransactions = async (req, res) => {
   );
   res.json(rows);
 };
+
+exports.getConsumptionReport = async (req, res) => {
+  const [rows] = await pool.query(
+    `SELECT items.name AS item_name, items.unit,
+            SUM(CASE WHEN stock_transactions.change_qty < 0 THEN -stock_transactions.change_qty ELSE 0 END) AS total_used,
+            SUM(CASE WHEN stock_transactions.change_qty > 0 THEN stock_transactions.change_qty ELSE 0 END) AS total_added
+     FROM stock_transactions
+     JOIN items ON stock_transactions.item_id = items.id
+     GROUP BY items.id, items.name, items.unit
+     ORDER BY total_used DESC`
+  );
+  res.json(rows);
+};

@@ -6,5 +6,6 @@ const auth = require('../middleware/authMiddleware');
 router.post('/update', auth, stockController.updateStock);
 router.post('/bulk-add', auth, stockController.bulkAddStock);
 router.get('/transactions', auth, stockController.getTransactions);
+router.get('/report', auth, stockController.getConsumptionReport);
 
 module.exports = router;
