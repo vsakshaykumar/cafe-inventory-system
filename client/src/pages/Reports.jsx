@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import api from '../api/axiosInstance';
 
+const DARK = '#3B2A20';
+const ACCENT = '#C0622A';
+const GREEN = '#3E7A4C';
+const SAND = '#f7f0e8';
+const MUTED = '#6B5644';
+
 export default function Reports() {
-  const [data, setData] = useState([]);
+  const [usage, setUsage] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     api.get('/stock/report')
-      .then((res) => setData(res.data.map((r) => ({
+      .then((res) => setUsage(res.data.map((r) => ({
         name: r.item_name,
         Used: parseFloat(r.total_used),
         Added: parseFloat(r.total_added)
@@ -16,51 +22,54 @@ export default function Reports() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <p style={{ padding: 24 }}>Loading...</p>;
+  if (loading) {
+    return <div style={{ padding: 24 }}><p style={{ color: MUTED }}>Loading report...</p></div>;
+  }
+
+  const topMoving = [...usage].sort((a, b) => b.Used - a.Used).slice(0, 5);
+  const totalUsed = usage.reduce((sum, r) => sum + r.Used, 0);
+  const totalAdded = usage.reduce((sum, r) => sum + r.Added, 0);
 
   return (
     <div style={{ padding: 24 }}>
-      <h2 style={{ marginBottom: 8 }}>Stock Consumption Report</h2>
-      <p style={{ color: '#666', marginBottom: 20 }}>
-        Total quantity used vs. added per item, based on all recorded stock transactions.
+      <h2 style={{ marginBottom: 4, color: DARK }}>Reports</h2>
+      <p style={{ color: MUTED, marginBottom: 20 }}>
+        Fastest-moving items based on recorded stock usage.
       </p>
 
-      {data.length === 0 ? (
-        <p style={{ color: '#666' }}>No transaction data yet — reports will populate as stock changes are recorded.</p>
-      ) : (
-        <div style={{ background: '#fff', padding: 16, borderRadius: 8, height: 420 }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 10, right: 20, left: 0, bottom: 40 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" angle={-20} textAnchor="end" interval={0} height={60} />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Bar dataKey="Used" fill="#C0622A" />
-              <Bar dataKey="Added" fill="#3E7A4C" />
+      {/* Summary strip */}
+      <div style={{ display: 'flex', gap: 16, marginBottom: 20 }}>
+        <div style={{ background: '#fff', borderRadius: 10, padding: '16px 20px', flex: 1, borderLeft: `4px solid ${ACCENT}` }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: ACCENT }}>{totalUsed.toFixed(1)}</div>
+          <div style={{ fontSize: 12.5, color: MUTED, marginTop: 2 }}>Total Units Used</div>
+        </div>
+        <div style={{ background: '#fff', borderRadius: 10, padding: '16px 20px', flex: 1, borderLeft: `4px solid ${GREEN}` }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: GREEN }}>{totalAdded.toFixed(1)}</div>
+          <div style={{ fontSize: 12.5, color: MUTED, marginTop: 2 }}>Total Units Added</div>
+        </div>
+        <div style={{ background: '#fff', borderRadius: 10, padding: '16px 20px', flex: 1, borderLeft: `4px solid ${DARK}` }}>
+          <div style={{ fontSize: 24, fontWeight: 700, color: DARK }}>{usage.length}</div>
+          <div style={{ fontSize: 12.5, color: MUTED, marginTop: 2 }}>Items Tracked</div>
+        </div>
+      </div>
+
+      {/* Top 5 Fastest-Moving Items chart */}
+      <div style={{ background: '#fff', padding: 20, borderRadius: 10, height: 380, boxShadow: '0 1px 4px rgba(59,42,32,0.08)' }}>
+        <h3 style={{ fontSize: 14, color: DARK, marginBottom: 12 }}>Top 5 Fastest-Moving Items</h3>
+        {topMoving.length === 0 ? (
+          <p style={{ color: MUTED, fontSize: 13 }}>No usage data yet — this chart will populate as stock is used.</p>
+        ) : (
+          <ResponsiveContainer width="100%" height="88%">
+            <BarChart data={topMoving} layout="vertical" margin={{ top: 10, right: 30, left: 10, bottom: 10 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#eee" horizontal={false} />
+              <XAxis type="number" tick={{ fontSize: 12, fill: MUTED }} />
+              <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 12.5, fill: DARK }} />
+              <Tooltip contentStyle={{ borderRadius: 8, border: `1px solid ${SAND}`, fontSize: 13 }} cursor={{ fill: SAND }} />
+              <Bar dataKey="Used" fill={ACCENT} radius={[0, 4, 4, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
-      )}
-
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 24, background: '#fff' }}>
-        <thead>
-          <tr style={{ background: '#333', color: '#fff' }}>
-            <th style={{ padding: 8, textAlign: 'left' }}>Item</th>
-            <th style={{ padding: 8, textAlign: 'left' }}>Total Used</th>
-            <th style={{ padding: 8, textAlign: 'left' }}>Total Added</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((row, i) => (
-            <tr key={i} style={{ borderBottom: '1px solid #ddd' }}>
-              <td style={{ padding: 8 }}>{row.name}</td>
-              <td style={{ padding: 8, color: '#C0622A' }}>{row.Used.toFixed(2)}</td>
-              <td style={{ padding: 8, color: '#3E7A4C' }}>{row.Added.toFixed(2)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        )}
+      </div>
     </div>
   );
 }
