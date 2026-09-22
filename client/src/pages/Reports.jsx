@@ -10,16 +10,25 @@ const MUTED = '#6B5644';
 
 export default function Reports() {
   const [usage, setUsage] = useState([]);
+  const [daily, setDaily] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get('/stock/report')
-      .then((res) => setUsage(res.data.map((r) => ({
+    Promise.all([
+      api.get('/stock/report'),
+      api.get('/stock/daily-activity')
+    ]).then(([usageRes, dailyRes]) => {
+      setUsage(usageRes.data.map((r) => ({
         name: r.item_name,
         Used: parseFloat(r.total_used),
         Added: parseFloat(r.total_added)
-      }))))
-      .finally(() => setLoading(false));
+      })));
+      setDaily(dailyRes.data.map((r) => ({
+        date: new Date(r.activity_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }),
+        Quantity: parseFloat(r.total_quantity),
+        transactions: r.transaction_count
+      })));
+    }).finally(() => setLoading(false));
   }, []);
 
   if (loading) {
@@ -34,7 +43,7 @@ export default function Reports() {
     <div style={{ padding: 24 }}>
       <h2 style={{ marginBottom: 4, color: DARK }}>Reports</h2>
       <p style={{ color: MUTED, marginBottom: 20 }}>
-        Fastest-moving items based on recorded stock usage.
+        Daily stock activity and fastest-moving items.
       </p>
 
       {/* Summary strip */}
@@ -53,11 +62,32 @@ export default function Reports() {
         </div>
       </div>
 
+      {/* Daily activity chart */}
+      <div style={{ background: '#fff', padding: 20, borderRadius: 10, height: 380, boxShadow: '0 1px 4px rgba(59,42,32,0.08)', marginBottom: 20 }}>
+        <h3 style={{ fontSize: 14, color: DARK, marginBottom: 12 }}>Products Managed Per Day</h3>
+        {daily.length === 0 ? (
+          <p style={{ color: MUTED, fontSize: 13 }}>No activity recorded yet.</p>
+        ) : (
+          <ResponsiveContainer width="100%" height="88%">
+            <BarChart data={daily} margin={{ top: 10, right: 20, left: 0, bottom: 10 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
+              <XAxis dataKey="date" tick={{ fontSize: 12, fill: MUTED }} />
+              <YAxis tick={{ fontSize: 12, fill: MUTED }} />
+              <Tooltip
+                contentStyle={{ borderRadius: 8, border: `1px solid ${SAND}`, fontSize: 13 }}
+                formatter={(value, key, props) => [`${value.toFixed(1)} units (${props.payload.transactions} transactions)`, 'Managed']}
+              />
+              <Bar dataKey="Quantity" fill={DARK} radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        )}
+      </div>
+
       {/* Top 5 Fastest-Moving Items chart */}
       <div style={{ background: '#fff', padding: 20, borderRadius: 10, height: 380, boxShadow: '0 1px 4px rgba(59,42,32,0.08)' }}>
         <h3 style={{ fontSize: 14, color: DARK, marginBottom: 12 }}>Top 5 Fastest-Moving Items</h3>
         {topMoving.length === 0 ? (
-          <p style={{ color: MUTED, fontSize: 13 }}>No usage data yet — this chart will populate as stock is used.</p>
+          <p style={{ color: MUTED, fontSize: 13 }}>No usage data yet.</p>
         ) : (
           <ResponsiveContainer width="100%" height="88%">
             <BarChart data={topMoving} layout="vertical" margin={{ top: 10, right: 30, left: 10, bottom: 10 }}>

@@ -7,6 +7,21 @@ exports.updateStock = async (req, res) => {
   try {
     await conn.beginTransaction();
 
+    const [[item]] = await conn.query(
+      'SELECT current_stock FROM items WHERE id = ? FOR UPDATE',
+      [itemId]
+    );
+    if (!item) {
+      await conn.rollback();
+      return res.status(404).json({ error: 'Item not found' });
+    }
+
+    const newStock = parseFloat(item.current_stock) + parseFloat(changeQty);
+    if (newStock < 0) {
+      await conn.rollback();
+      return res.status(400).json({error: `Not enough stock.`});
+    }
+
     await conn.query(
       'UPDATE items SET current_stock = current_stock + ? WHERE id = ?',
       [changeQty, itemId]
@@ -65,6 +80,18 @@ exports.getConsumptionReport = async (req, res) => {
      JOIN items ON stock_transactions.item_id = items.id
      GROUP BY items.id, items.name, items.unit
      ORDER BY total_used DESC`
+  );
+  res.json(rows);
+};
+
+exports.getDailyActivity = async (req, res) => {
+  const [rows] = await pool.query(
+    `SELECT DATE(created_at) AS activity_date,
+            SUM(ABS(change_qty)) AS total_quantity,
+            COUNT(*) AS transaction_count
+     FROM stock_transactions
+     GROUP BY DATE(created_at)
+     ORDER BY activity_date ASC`
   );
   res.json(rows);
 };
