@@ -1,6 +1,8 @@
 const pool = require('../config/db');
 const { checkAndCreateAlert } = require('../utils/thresholdCheck');
 
+const MAX_STOCK = 1000;
+
 exports.updateStock = async (req, res) => {
   const { itemId, changeQty, transactionType, note } = req.body;
   const conn = await pool.getConnection();
@@ -17,9 +19,14 @@ exports.updateStock = async (req, res) => {
     }
 
     const newStock = parseFloat(item.current_stock) + parseFloat(changeQty);
+
     if (newStock < 0) {
       await conn.rollback();
-      return res.status(400).json({error: `Not enough stock.`});
+      return res.status(400).json({ error: 'Not enough stock' });
+    }
+    if (newStock > MAX_STOCK) {
+      await conn.rollback();
+      return res.status(400).json({ error: `Stock cannot exceed ${MAX_STOCK.toLocaleString()} units` });
     }
 
     await conn.query(
@@ -46,6 +53,16 @@ exports.updateStock = async (req, res) => {
 exports.bulkAddStock = async (req, res) => {
   const { entries } = req.body; // [{ itemId, quantity }, ...]
   for (const entry of entries) {
+    const [[item]] = await pool.query('SELECT current_stock FROM items WHERE id = ?', [entry.itemId]);
+    if (!item) continue;
+
+    const newStock = parseFloat(item.current_stock) + parseFloat(entry.quantity);
+    if (newStock > MAX_STOCK) {
+      return res.status(400).json({
+        error: `Adding ${entry.quantity} to item #${entry.itemId} would exceed the ${MAX_STOCK.toLocaleString()} unit limit`
+      });
+    }
+
     await pool.query(
       'UPDATE items SET current_stock = current_stock + ? WHERE id = ?',
       [entry.quantity, entry.itemId]

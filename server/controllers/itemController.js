@@ -18,16 +18,31 @@ exports.getItemById = async (req, res) => {
 
 exports.createItem = async (req, res) => {
   const { name, category_id, supplier_id, unit, unit_price, current_stock, safety_stock_threshold } = req.body;
+
+  if (!safety_stock_threshold || parseFloat(safety_stock_threshold) <= 0) {
+    return res.status(400).json({ error: 'A safety stock threshold greater than 0 is required' });
+  }
+
+  const stockValue = parseFloat(current_stock) || 0;
+  if (stockValue > 100000) {
+    return res.status(400).json({ error: 'Current stock cannot exceed 100,000 units' });
+  }
+
   const [result] = await pool.query(
     `INSERT INTO items (name, category_id, supplier_id, unit, unit_price, current_stock, safety_stock_threshold)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [name, category_id, supplier_id, unit, unit_price, current_stock || 0, safety_stock_threshold || 0]
+    [name, category_id, supplier_id, unit, unit_price, stockValue, safety_stock_threshold]
   );
   res.status(201).json({ id: result.insertId, name });
 };
 
 exports.updateItem = async (req, res) => {
   const { name, category_id, supplier_id, unit, unit_price, safety_stock_threshold } = req.body;
+
+  if (!safety_stock_threshold || parseFloat(safety_stock_threshold) <= 0) {
+    return res.status(400).json({ error: 'A safety stock threshold greater than 0 is required' });
+  }
+
   await pool.query(
     `UPDATE items SET name=?, category_id=?, supplier_id=?, unit=?, unit_price=?, safety_stock_threshold=?
      WHERE id=?`,
