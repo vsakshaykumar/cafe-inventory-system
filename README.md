@@ -508,6 +508,8 @@ Open `http://localhost:5173` and log in.
 
 ## 19. Application Screenshots
 
+Will be added in the future.
+<!--
 Place screenshots in `docs/screenshots/` using the file names below, then they will display here.
 
 | Screen | File |
@@ -524,7 +526,7 @@ Place screenshots in `docs/screenshots/` using the file names below, then they w
 | Reports | `docs/screenshots/10-reports.png` |
 | Manage staff | `docs/screenshots/11-manage-staff.png` |
 
-<!--
+
 ![Login](docs/screenshots/01-login.png)
 ![Admin dashboard](docs/screenshots/02-admin-dashboard.png)
 ![Staff dashboard](docs/screenshots/03-staff-dashboard.png)
